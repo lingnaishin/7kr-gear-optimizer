@@ -1,6 +1,6 @@
 const assert = require("assert");
 const { defaultSets } = require("../web/catalog.js");
-const { sameEquipment } = require("../web/gear.js");
+const { sameEquipment, equipmentKey } = require("../web/gear.js");
 const { optimize, setBonus } = require("../web/optimizer.js");
 
 function line(kind, stat, value, unit = "%", place = "") {
@@ -151,7 +151,9 @@ assert.deepStrictEqual(ids(result), ["closer"]);
 assert.strictEqual(result.loadouts[0].targets[0].met, false);
 
 assert.strictEqual(sameEquipment(fullPiece("a", "weapon", "assassin", 24, [12, 8, 6, 4], 100), fullPiece("b", "weapon", "assassin", 24, [12, 8, 6, 4], 900)), true);
+assert.strictEqual(equipmentKey(fullPiece("a", "weapon", "assassin", 24, [12, 8, 6, 4], 100)), equipmentKey(fullPiece("b", "weapon", "assassin", 24, [12, 8, 6, 4], 900)));
 assert.strictEqual(sameEquipment(fullPiece("a", "weapon", "assassin"), fullPiece("b", "weapon", "guardian")), false);
+assert.notStrictEqual(equipmentKey(fullPiece("a", "weapon", "assassin")), equipmentKey(fullPiece("b", "weapon", "guardian")));
 assert.strictEqual(sameEquipment(fullPiece("a", "weapon"), fullPiece("b", "armor")), false);
 const otherMain = fullPiece("b");
 otherMain.lines[1] = line("main", "atk_pct", 24, "%", "main");

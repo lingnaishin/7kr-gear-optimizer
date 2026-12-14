@@ -542,7 +542,7 @@ function applyPreset(preset) {
 }
 
 function renderSetChoices() {
-  const options = `<option value="">Any</option>${Object.entries(state.sets)
+  const options = `<option value="">Choose a set</option>${Object.entries(state.sets)
     .map(([id, spec]) => `<option value="${escapeHtml(id)}">${escapeHtml(spec.name)}</option>`)
     .join("")}`;
   $("set-a").innerHTML = options;
@@ -578,6 +578,12 @@ function readBaseline() {
 }
 
 $("run").addEventListener("click", async () => {
+  const setIds = [$("set-a").value, $("set-b").value];
+  if (!setIds[0] || !setIds[1]) {
+    $("results").innerHTML = `<p class="bad">Choose both set effects before finding gear.</p>`;
+    $("loadout-gear").innerHTML = "";
+    return;
+  }
   $("run").disabled = true;
   $("results").innerHTML = "<p>Finding gear…</p>";
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -591,7 +597,7 @@ $("run").addEventListener("click", async () => {
         accessory_slots: Number($("accessory-slots").value),
         attack_type: $("attack-type").value,
         baseline: readBaseline(),
-        set_ids: [$("set-a").value, $("set-b").value].filter(Boolean),
+        set_ids: setIds,
         two_combinations: $("two-combinations").checked,
       },
       state.sets,
@@ -634,7 +640,8 @@ function renderResults(result) {
     const totals = totalStats(loadout.combined);
     const title = result.two_combinations ? `Combination ${index + 1}` : `Option ${index + 1}`;
     const checked = Number(result.considered) === 1 ? "1 combination" : `${result.considered} combinations`;
-    block.innerHTML = `<h3>${title}</h3>${effects}${goals}${highNote}<h4>Total stats</h4>${totals}<p class="meta">Checked ${escapeHtml(checked)}.</p>`;
+    const narrowed = result.search === "exact" ? "" : " Highest pieces with these stats were kept.";
+    block.innerHTML = `<h3>${title}</h3>${effects}${goals}${highNote}<h4>Total stats</h4>${totals}<p class="meta">Checked ${escapeHtml(checked)}.${escapeHtml(narrowed)}</p>`;
     block.addEventListener("click", () => chooseOption(index));
     block.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {

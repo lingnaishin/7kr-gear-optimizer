@@ -78,6 +78,21 @@
     return subs.every((line, index) => lineMatches(line, others[index]));
   }
 
+  function lineKey(line) {
+    if (!line) return "-";
+    const unit = unitOf(line);
+    const stat = normalizeStat(line.kind || "", line.stat || "", unit);
+    const value = numeric(line.value);
+    if (stat) return `${stat}|${unit}|${value}`;
+    return `icon|${String(line.icon_id || "").trim()}|${unit}|${value}`;
+  }
+
+  function equipmentKey(piece) {
+    if (!piece || !hasComparedStats(piece)) return "";
+    const subs = subLines(piece).map(lineKey).join("/");
+    return [piece.slot || "", String(piece.set_id || "").trim(), lineKey(mainLine(piece)), subs].join("#");
+  }
+
   function cleanLine(line) {
     const value = numeric(line.value);
     if (value == null) return null;
@@ -116,5 +131,5 @@
     };
   }
 
-  return { sameEquipment, cleanPiece, cleanLine, hasComparedStats };
+  return { sameEquipment, equipmentKey, cleanPiece, cleanLine, hasComparedStats };
 });
