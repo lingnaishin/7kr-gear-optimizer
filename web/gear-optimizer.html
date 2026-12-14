@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!--
+  Static page for 7K Atlas. Keep these files in the same folder:
+  gear-optimizer.html, gear-optimizer.css, catalog.js, gear.js, optimizer.js, app.js
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>7K Atlas — Gear Optimizer</title>
+  <link rel="stylesheet" href="gear-optimizer.css" />
+</head>
+<body>
+  <div class="gear-opt">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Seven Knights Re:BIRTH</p>
+        <h1>Gear optimizer</h1>
+      </div>
+      <nav>
+        <button type="button" class="tab is-on" data-tab="add">Add</button>
+        <button type="button" class="tab" data-tab="inventory">Inventory</button>
+        <button type="button" class="tab" data-tab="recommend">Recommend</button>
+      </nav>
+    </header>
+
+    <main id="add" class="panel">
+      <p class="lede">Type each piece the way it appears on the card. Gear stays in this browser. Export a backup from Inventory before you clear the site data.</p>
+      <p id="add-message" class="status">Choose the equipment type, then enter the set and the stats.</p>
+      <p id="add-error" class="error" hidden></p>
+      <form id="add-form" data-slot="weapon">
+        <p class="label">Equipment type</p>
+        <div class="slot-pick" role="group" aria-label="Equipment type">
+          <button type="button" data-slot="weapon" class="is-on">Weapons</button>
+          <button type="button" data-slot="armor">Armor</button>
+          <button type="button" data-slot="accessory">Accessories</button>
+        </div>
+        <div class="grid-3" id="add-identity">
+          <label>Set <select data-set></select></label>
+          <label>Stars <input data-stars type="number" min="0" max="6" value="5" /></label>
+          <label>Enhance <input data-enhance type="number" min="0" max="15" value="0" /></label>
+        </div>
+        <div data-base-row>
+          <p class="label" id="base-label">Attack on the weapon</p>
+          <div class="value-line">
+            <label>Stat <select data-base-stat></select></label>
+            <label>Value <input data-base-value type="number" min="0" step="0.1" /></label>
+          </div>
+        </div>
+        <p class="label">Main stat</p>
+        <div class="value-line">
+          <label>Stat <select data-main-stat></select></label>
+          <label>Value <input data-main-value type="number" min="0" step="0.1" /></label>
+        </div>
+        <p class="label">Substats</p>
+        <div class="grid-2" data-subs></div>
+        <div class="row">
+          <label>Copies <input data-quantity type="number" min="1" step="1" value="1" /></label>
+          <button type="submit" class="primary">Add this piece</button>
+        </div>
+      </form>
+    </main>
+
+    <main id="inventory" class="panel" hidden>
+      <div>
+        <h2>Recorded gear</h2>
+        <p class="lede">Change a piece if a number was entered wrong. The file backup is the copy you can move to another browser.</p>
+        <p id="gear-count" class="status"></p>
+      </div>
+      <div class="row">
+        <button type="button" id="export-gear">Export backup</button>
+        <label class="file-btn">Import backup <input id="import-gear" type="file" accept="application/json,.json" /></label>
+      </div>
+      <div class="filters">
+        <label>Slot
+          <select id="filter-slot">
+            <option value="">All</option>
+            <option value="weapon">Weapons</option>
+            <option value="armor">Armor</option>
+            <option value="accessory">Accessories</option>
+          </select>
+        </label>
+        <label>Set <select id="filter-set"><option value="">Any set</option></select></label>
+        <label>Main stat <select id="filter-main"><option value="">Any main stat</option></select></label>
+      </div>
+      <div id="min-filters"></div>
+      <button type="button" id="add-min-filter">Add minimum stat</button>
+      <p class="meta">Each minimum adds that stat's main value and substats together. A piece stays when every minimum is met.</p>
+      <div id="gear-list" class="cards"></div>
+    </main>
+
+    <main id="recommend" class="panel" hidden>
+      <div class="recommend-layout">
+        <section>
+          <h2>What this hero needs</h2>
+          <p class="lede">"At least" goals are met from top to bottom. Every "as high as possible" stat is added together, and that total is maximized. The same piece is equipped once. Set, equipment type, main stat, and all four substat lines have to match.</p>
+          <div class="presets" id="presets"></div>
+          <div class="grid-3">
+            <label>Weapons <input id="weapon-slots" type="number" min="0" max="6" value="2" /></label>
+            <label>Armor <input id="armor-slots" type="number" min="0" max="6" value="2" /></label>
+            <label>Accessories <input id="accessory-slots" type="number" min="0" max="6" value="0" /></label>
+          </div>
+          <label>Weapon type
+            <select id="attack-type">
+              <option value="any">Any</option>
+              <option value="physical">Physical</option>
+              <option value="magic">Magic</option>
+            </select>
+          </label>
+          <div class="set-picks">
+            <label>Set 1 effect <select id="set-a"></select></label>
+            <label>Set 2 effect <select id="set-b"></select></label>
+          </div>
+          <p class="lede">Pick the same set twice for its 4-piece effect, or two different sets for both 2-piece effects.</p>
+          <label class="check-row">
+            <input id="two-combinations" type="checkbox" />
+            Two combinations
+          </label>
+          <p class="meta">Find two equips. Each uses the slot counts above. A piece in the first is left out of the second, even when both use the same set effect.</p>
+          <label>Already have, before gear
+            <input id="baseline" placeholder="crit_rate 30, speed 10" />
+          </label>
+          <ol id="targets"></ol>
+          <button type="button" id="add-target">Add priority</button>
+          <button type="button" id="run" class="primary">Find gear</button>
+        </section>
+        <section>
+          <h2>Options</h2>
+          <div id="results"></div>
+        </section>
+        <section>
+          <h2>Equipment</h2>
+          <div id="loadout-gear"><p>The pieces for the selected option show up here.</p></div>
+        </section>
+      </div>
+      <details>
+        <summary>Set bonus numbers</summary>
+        <p>These are the public November 2026 values. A 4-piece bonus replaces the 2-piece bonus.</p>
+        <div id="set-editor"></div>
+        <button type="button" id="save-sets">Save set bonuses</button>
+        <p id="sets-message" class="status"></p>
+      </details>
+    </main>
+
+    <dialog id="editor">
+      <form id="editor-form" method="dialog">
+        <h3>Edit piece</h3>
+        <p id="editor-error" class="error" hidden></p>
+        <div id="editor-fields"></div>
+        <div class="row">
+          <button type="submit" class="primary" value="save">Save</button>
+          <button type="button" id="editor-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script src="catalog.js"></script>
+  <script src="gear.js"></script>
+  <script src="optimizer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

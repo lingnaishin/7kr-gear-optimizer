@@ -1,0 +1,7 @@
+fastapi
+python-multipart
+uvicorn
+pillow
+mss
+opencv-python-headless
+numpy
